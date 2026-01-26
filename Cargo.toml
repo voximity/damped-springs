@@ -1,9 +1,31 @@
 [package]
 name = "damped-springs"
-version = "0.1.2"
-edition = "2021"
+version = "1.0.0"
+edition = "2024"
 description = "Implementation of damped springs for smooth and springy motion."
 license = "MIT"
+repository = "https://github.com/voximity/damped-springs"
+keywords = ["gamedev", "math", "animation"]
+categories = ["mathematics", "game-development", "no-std", "simulation"]
 
-[dependencies]
-num-traits = "0.2.19"
+[features]
+default = ["std"]
+std = ["num-traits/std"]
+no_std = ["num-traits/libm"]
+
+[dependencies.num-traits]
+version = "0.2.19"
+default-features = false
+
+[[test]]
+name = "std"
+path = "src/test.rs"
+required-features = ["std"]
+
+[[test]]
+name = "no_std"
+path = "src/test.rs"
+required-features = ["no_std"]
+
+[dev-dependencies]
+approx = "0.5.1"

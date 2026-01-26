@@ -1,4 +1,11 @@
 #![doc = include_str!("../README.md")]
+#![cfg_attr(feature = "no_std", no_std)]
+
+#[cfg(any(
+    all(feature = "std", feature = "no_std"),
+    all(not(feature = "std"), not(feature = "no_std"))
+))]
+compile_error!("only one of `std` or `no_std` features must be enabled");
 
 // The following source is derived from Ryan Juckett's Damped Springs code:
 
@@ -29,6 +36,7 @@
 use num_traits::Float;
 
 pub mod prelude {
+    //! Prelude module exporting common spring types.
     pub use crate::{Spring, SpringCollection, SpringConfig, SpringParams, SpringTimeStep};
 }
 
@@ -117,11 +125,11 @@ impl<F: Float> From<SpringConfig<F>> for SpringParams<F> {
 /// To derive a `SpringTimeStep`, you must first get a [`SpringParams`] from a [`SpringConfig`]:
 ///
 /// ```
+/// # use damped_springs::{Spring, SpringConfig, SpringParams, SpringTimeStep};
+/// # let delta_time = 0.1;
 /// // configure your spring...
-/// let config = SpringConfig {
-///     angular_freq: 5,
-///     damping_ratio: 0.75,
-/// };
+/// let config = SpringConfig::new(5.0, 0.75);
+/// let mut spring = Spring::new();
 ///
 /// // derive its state
 /// let state = SpringParams::from(config);
@@ -240,6 +248,38 @@ impl<F: Float> Default for Spring<F> {
 }
 
 impl<F: Float> Spring<F> {
+    /// Create a new stable spring at position 0.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Create a new spring from a start equilibrium.
+    pub fn from_equilibrium(equilibrium: F) -> Self {
+        Self {
+            position: F::zero(),
+            velocity: F::zero(),
+            equilibrium,
+        }
+    }
+
+    /// Builder function to set the spring's position.
+    pub fn with_position(mut self, position: F) -> Self {
+        self.position = position;
+        self
+    }
+
+    /// Builder function to set the spring's velocity.
+    pub fn with_velocity(mut self, velocity: F) -> Self {
+        self.velocity = velocity;
+        self
+    }
+
+    /// Builder function to set the spring's equilibrium.
+    pub fn with_equilibrium(mut self, equilibrium: F) -> Self {
+        self.equilibrium = equilibrium;
+        self
+    }
+
     #[inline]
     fn update_internal(
         position: &mut F,
@@ -252,15 +292,6 @@ impl<F: Float> Spring<F> {
 
         *position = op * time_step.pp + ov * time_step.pv + equilibrium;
         *velocity = op * time_step.vp + ov * time_step.vv;
-    }
-
-    /// Create a new spring from a start equilibrium.
-    pub fn from_equilibrium(equilibrium: F) -> Self {
-        Self {
-            position: F::zero(),
-            velocity: F::zero(),
-            equilibrium,
-        }
     }
 
     /// Update this spring using a pre-computed [`SpringTimeStep`].

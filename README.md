@@ -6,6 +6,23 @@ Adapted from
 [Ryan Juckett's Damped Springs](https://www.ryanjuckett.com/damped-springs/).
 License included in source.
 
+## Features
+
+By default, `damped-springs` depends on the standard library. You can disable this
+by using the `no_std` feature flag:
+
+```toml
+[dependencies.damped-springs]
+version = "1"
+default-features = false
+features = ["no_std"]
+```
+
+This will utilize `libm` from `num-traits`.
+
+There is also an `std` feature flag that forces use of the standard library. Exactly
+one of (`std`, `no_std`) may be set.
+
 ## Usage
 
 See the [examples](./examples/).
