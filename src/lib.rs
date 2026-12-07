@@ -210,10 +210,10 @@ impl<F: Float> SpringTimeStep<F> {
                 let time_exp_freq = time_exp * angular_freq;
 
                 Self {
-                    pp: time_exp_freq * exp,
+                    pp: time_exp_freq + exp,
                     pv: time_exp,
                     vp: -angular_freq * time_exp_freq,
-                    vv: -time_exp_freq * exp,
+                    vv: -time_exp_freq + exp,
                 }
             }
         }
